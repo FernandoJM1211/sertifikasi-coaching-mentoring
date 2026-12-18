@@ -56,7 +56,7 @@
             v-for="card in summaryCards"
             :key="card.key"
             class="rounded-xl border p-3 sm:p-3.5"
-            :style="getSummaryCardStyle(card)"
+            :class="card.tone"
           >
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-medium">{{ card.label }}</span>
@@ -255,9 +255,8 @@ type SummaryCard = {
   label: string
   value: number
   icon: string
-  background: string
-  border: string
-  text: string
+  /** Kelas warna kartu (Tailwind) agar ikut dipetakan pada mode gelap. */
+  tone: string
 }
 
 definePageMeta({ layout: 'super-admin' })
@@ -292,46 +291,30 @@ const summaryCards = computed<SummaryCard[]>(() => [
     label: 'Total Pengajuan',
     value: summary.value.total,
     icon: 'i-lucide-files',
-    background: '#eff6ff',
-    border: '#bfdbfe',
-    text: '#2563eb',
+    tone: 'border-blue-300 bg-blue-50 text-blue-600',
   },
   {
     key: 'pending_verification',
     label: 'Menunggu Verifikasi',
     value: summary.value.pendingVerification,
     icon: 'i-lucide-clock-3',
-    background: '#fffbeb',
-    border: '#fde68a',
-    text: '#b45309',
+    tone: 'border-amber-300 bg-amber-50 text-amber-700',
   },
   {
     key: 'accepted',
     label: 'Diterima',
     value: summary.value.accepted,
     icon: 'i-lucide-circle-check',
-    background: '#e7f9ef',
-    border: '#86efac',
-    text: '#00b85a',
+    tone: 'border-emerald-300 bg-emerald-50 text-emerald-600',
   },
   {
     key: 'rejected',
     label: 'Ditolak',
     value: summary.value.rejected,
     icon: 'i-lucide-circle-x',
-    background: '#ffebeb',
-    border: '#fda4af',
-    text: '#ff3347',
+    tone: 'border-rose-300 bg-rose-50 text-rose-600',
   },
 ])
-
-function getSummaryCardStyle(card: SummaryCard) {
-  return {
-    backgroundColor: card.background,
-    borderColor: card.border,
-    color: card.text,
-  }
-}
 
 const filteredApplications = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()

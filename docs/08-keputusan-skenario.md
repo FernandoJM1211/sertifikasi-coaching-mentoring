@@ -782,3 +782,29 @@ atau akunnya bermasalah, dan hanya bisa dipulihkan per spreadsheet utuh.
 `GET /api/cron/backup`, `GET`/`POST /api/admin/backups`, `nuxt.config.ts` (`nitro.vercel.config.crons`),
 `app/components/backup/StatusAlert.vue`, `app/pages/super-admin/index.vue`, `kebijakan-privasi.vue`.
 Retensi diuji offline (400 hari backup → 26 dipertahankan).
+
+## K-33 — Tema tampilan LAN Glass dengan mode terang & gelap
+
+**Konteks.** Pemilik proyek ingin tampilan sistem yang lebih modern. Dua arah diuji di branch `feat/redesign`:
+gaya **LAN Glass** (dari skill desain milik pemilik proyek) dan gaya "Clean & Accessible" (rekomendasi skill
+ui-ux-pro-max). Pemilik proyek memilih **LAN Glass**.
+
+**Keputusan (disetujui pemilik proyek).**
+
+- **Hanya warna/gaya yang berubah**: struktur dan elemen halaman tetap (teks di tengah tetap di tengah, tidak menambah kartu).
+- Dua mode dengan gaya sama, beda warna: **gelap** (default) dan **terang**.
+- Pilihan mode berupa **satu tombol bulat di kanan atas header**, sebelum tombol lain yang sudah ada. Ikon menunjukkan mode
+  tujuan: **matahari oranye/kuning** saat gelap, **bulan biru** saat terang.
+  Saat diklik ada animasi: tombol sempat berbentuk
+  **switch** (kenop bergeser; warnanya berubah dari warna mode asal ke warna mode tujuan: gelap = biru, terang = oranye) lalu kembali bulat dengan ikon
+  baru. Tersimpan di cookie
+  (`cmsp-theme`, 1 tahun) dan berlaku di semua halaman.
+- Berlaku di **semua halaman** (publik, tamu, dasbor semua role) termasuk **modal, dropdown, dan toast**.
+- Cahaya biru pada tombol utama dibuat **tipis** (tidak menyebar besar).
+- Kartu ringkasan berwarna memakai kelas Tailwind (bukan warna inline) agar seragam di mode gelap.
+
+**Penerapan.** `app/assets/css/main.css` (token `.lan-light`/`.lan-dark` dan pemetaan mode gelap),
+`app/composables/useLanTheme.ts`, `app/components/lan/ThemeToggle.vue`, `app/app.vue` (kelas mode di `<html>`),
+`app/layouts/default.vue`, `app/layouts/guest.vue`, `app/components/layout/DashboardShell.vue`,
+`app/components/layout/AppFooter.vue` (prop `dark`), kartu ringkasan
+`participant-verifications/[periodId].vue` (Super Admin & Verifikator). Pedoman di docs/05 "Tema LAN Glass".

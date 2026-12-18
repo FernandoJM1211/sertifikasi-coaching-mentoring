@@ -34,13 +34,14 @@ Peta seluruh file dan fungsinya. **Perbarui dokumen ini setiap menambah/menghapu
 | --- | --- |
 | `app/app.vue` | Root aplikasi: `<UApp>` → layout → halaman. |
 | `app/app.config.ts` | Tema Nuxt UI: warna `primary` = blue, `neutral` = slate. |
-| `app/assets/css/main.css` | Import Tailwind dan Nuxt UI. |
+| `app/assets/css/main.css` | Import Tailwind dan Nuxt UI, serta tema **LAN Glass** (token `.lan-light`/`.lan-dark`, kelas `lan-*`, pemetaan kelas warna terang ke versi gelap; lihat docs/05 "Tema LAN Glass"). |
 | `app/middleware/auth.global.ts` | Redirect berdasarkan login & role untuk `/super-admin`, `/verifikator`, `/asesor-teknis`, `/asesor-kepublikan`, `/peserta`. Hanya UX — keamanan ada di API. |
 | `app/composables/useTablePagination.ts` | `useTablePagination(filtered)` paginasi sisi klien semua tabel (`page`, `pageSize`, `items`, `reset`); `TABLE_PAGE_SIZES` = 5/10/20/50. |
 | `app/components/TableActionModal.vue` | `<TableActionModal>` modal pilihan aksi untuk baris tabel dengan lebih dari satu aksi (gaya Manajemen Akun); slot `summary` + prop `actions` (tipe `TableAction` di `app/utils/table-action.ts`). |
 | `app/components/TablePagination.vue` | `<TablePagination>` footer paginasi seragam: ringkasan baris, pilihan per halaman, Sebelumnya/Berikutnya. |
 | `app/composables/useSelfAssessmentFiles.ts` | `useSelfAssessmentFiles()` unggah & URL preview berkas self assessment; `formatFileInfo()`. |
 | `app/composables/useAuthUser.ts` | `useAuthUser()` (data pengguna login, cache key `authenticated-user`) dan `logout()`. |
+| `app/composables/useLanTheme.ts` | `useLanTheme()` mode tampilan `light`/`dark` (cookie `cmsp-theme`, default `dark`, 1 tahun) dan `themeClass` (`lan-light`/`lan-dark`). `app.vue` memasang kelasnya di `<html>` (dibaca saat SSR, tanpa kedip). |
 | `app/utils/api-error.ts` | `getApiErrorMessage(error, fallback)` — ambil `statusMessage` dari error `$fetch` (auto-import). |
 | `app/utils/format.ts` | `formatDateTimeId()` — format `13 Nov 2026, 09.30` (auto-import). |
 | `app/utils/timeline.ts` | `buildTimelineStages()` (status progres dari jadwal saja; tahap terjauh yang berlangsung menjadi acuan), `getActiveStage()`, `getNextStage()`, `stageStatusOf()`, `manualNote()`, tipe `TimelineTask` (tone `pending`/`action`/`waiting`/`done`/`info`) & `StaffHomePeriod`. |
@@ -49,8 +50,8 @@ Peta seluruh file dan fungsinya. **Perbarui dokumen ini setiap menambah/menghapu
 
 | File | Dipakai oleh | Isi |
 | --- | --- | --- |
-| `default.vue` | `/` (beranda) | Header dengan tombol Masuk & Daftar. |
-| `guest.vue` | `/login`, `/pendaftaran`, `/aktivasi-akun` | Header sederhana + footer. |
+| `default.vue` | `/` (beranda), `/kebijakan-privasi`, `/syarat-ketentuan` | Header dengan pilihan mode (`<LanThemeToggle>`), tombol Masuk & Daftar. |
+| `guest.vue` | `/login`, `/pendaftaran`, `/lupa-kata-sandi`, `/atur-ulang-kata-sandi`, `/aktivasi-akun` | Header dengan pilihan mode + tombol Home, footer. |
 | `super-admin.vue` | `/super-admin/**` | `DashboardShell` dengan menu Super Admin. |
 | `verifikator.vue` | `/verifikator/**` | `DashboardShell` dengan menu Verifikator. |
 | `asesor-teknis.vue` | `/asesor-teknis/**` | `DashboardShell` dengan menu Asesor Teknis. |
@@ -63,8 +64,9 @@ Untuk role baru (mis. asesor), buat layout tipis serupa yang memakai `LayoutDash
 
 | File | Tag | Fungsi |
 | --- | --- | --- |
-| `layout/DashboardShell.vue` | `<LayoutDashboardShell>` | Kerangka dashboard: sidebar, menu profil (Profil, Ganti Kata Sandi, Keluar), header, area konten. Brand: "Sertifikasi CMSP" / "Lembaga Administrasi Negara". Header: judul = label menu aktif (fallback `headerTitle`), sub judul = `panelLabel` (nama panel role), tanggal hari ini, notifikasi. Props: `panelLabel`, `headerTitle`, `navigation`, `basePath`. |
-| `layout/AppFooter.vue` | `<LayoutAppFooter>` | Footer aplikasi. `variant="full"` (default) di layout publik `default`/`guest`: satu pita horizontal (unit, alamat, email, WhatsApp); `variant="compact"` kartu di bawah konten dashboard dengan tombol "Butuh Bantuan?" (modal pilihan email/WhatsApp). Data kontak ada di konstanta `contact` dalam file ini. |
+| `layout/DashboardShell.vue` | `<LayoutDashboardShell>` | Kerangka dashboard: sidebar, menu profil (Profil, Ganti Kata Sandi, Keluar), header, area konten. Brand: "Sertifikasi CMSP" / "Lembaga Administrasi Negara". Header: judul = label menu aktif (fallback `headerTitle`), sub judul = `panelLabel` (nama panel role), pilihan mode terang/gelap, tanggal hari ini, notifikasi. Bergaya LAN Glass (`lan-glass lan-dash`). Props: `panelLabel`, `headerTitle`, `navigation`, `basePath`. |
+| `lan/ThemeToggle.vue` | `<LanThemeToggle>` | Tombol bulat ganti mode di kanan atas header semua layout: ikon matahari oranye saat gelap, bulan saat terang. Saat diklik sempat berubah menjadi bentuk switch (kenop bergeser) lalu kembali bulat; animasi dilewati bila `prefers-reduced-motion`. Memakai `useLanTheme()`. |
+| `layout/AppFooter.vue` | `<LayoutAppFooter>` | Footer aplikasi. `variant="full"` (default) di layout publik `default`/`guest`, prop `dark` untuk mode gelap: satu pita horizontal (unit, alamat, email, WhatsApp); `variant="compact"` kartu di bawah konten dashboard dengan tombol "Butuh Bantuan?" (modal pilihan email/WhatsApp). Data kontak ada di konstanta `contact` dalam file ini. |
 | `account/AccountProfile.vue` | `<AccountProfile>` | Halaman profil (semua role). Peserta: data diri dari sheet `persons`, bisa diedit (NIP & email terkunci). Pegawai: nama & email. Prop `changePasswordPath`. |
 | `document/DocumentPreviewModal.vue` | `<DocumentPreviewModal>` | Modal preview PDF/gambar/**Word** hampir layar penuh (header tipis) + tombol **Unduh** (berkas asli) & **Buka di Tab Baru**. Memuat `url?preview=pdf`: berkas Word dikonversi server menjadi PDF lewat Google Drive (±5–9 detik pertama kali, lalu di-cache 10 menit; hasil > 4,3 MB tidak ditampilkan). Dipakai semua preview dokumen, termasuk detail pengajuan Verifikator & Super Admin. Props: `v-model:open`, `url` atau `file`, `title`, `description`. |
 | `account/ChangePasswordForm.vue` | `<AccountChangePasswordForm>` | Form ganti kata sandi; setelah berhasil semua sesi dicabut dan diarahkan ke login. Prop `profilePath`. |

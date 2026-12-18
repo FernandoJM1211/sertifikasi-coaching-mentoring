@@ -18,6 +18,7 @@ Legenda: ✅ selesai · 🚧 sedang dikerjakan · ❌ belum ada
 | Lupa kata sandi (reset via email) | ✅ | **Khusus peserta** (K-19): tautan 1 jam ke email akun. Petugas diatur ulang oleh Super Admin; Super Admin yang lupa kata sandi belum punya jalur di aplikasi |
 | Edit profil | ✅ | `PATCH /api/profile` |
 | Notifikasi (ikon lonceng) | ❌ | Tombol sudah ada di header, belum berfungsi |
+| Tema LAN Glass + mode terang/gelap | ✅ | Semua halaman, modal, dropdown, toast (K-33). Pilihan di kanan atas header, disimpan di cookie |
 
 ### Super Admin
 

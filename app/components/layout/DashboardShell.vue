@@ -85,7 +85,9 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div class="flex h-screen overflow-hidden bg-mesh">
+  <!-- Gaya "LAN Glass" (mode terang/gelap dari kelas di <html>, token di main.css). -->
+  <div class="lan-glass lan-dash relative flex h-screen overflow-hidden">
+    <div class="lan-grid pointer-events-none absolute inset-0" aria-hidden="true" />
     <!-- Sidebar -->
     <aside class="relative z-20 flex h-full w-72 shrink-0 flex-col border-r border-slate-300 bg-white/95">
       <!-- Identitas Sistem -->
@@ -211,7 +213,7 @@ async function handleLogout() {
     </aside>
 
     <!-- Area Konten -->
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+    <div class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <header class="z-10 flex h-[76px] shrink-0 items-center justify-between border-b border-slate-300 bg-white/90 px-5 backdrop-blur-xl sm:px-8">
         <div class="min-w-0">
           <p class="truncate text-base font-semibold text-slate-900">
@@ -223,6 +225,8 @@ async function handleLogout() {
         </div>
 
         <div class="flex shrink-0 items-center gap-3">
+          <LanThemeToggle />
+
           <div class="hidden items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 md:flex">
             <UIcon name="i-lucide-calendar-days" class="size-4 text-blue-500" />
             {{ todayLabel }}

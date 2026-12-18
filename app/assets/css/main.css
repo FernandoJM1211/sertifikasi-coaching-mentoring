@@ -42,3 +42,454 @@
     white-space: nowrap;
   }
 }
+
+
+/* =====================================================================
+ * UJI COBA redesign gaya "LAN Glass" (branch feat/redesign).
+ * Dipakai layout `landing` (beranda) & `guest-glass` (login, pendaftaran).
+ * Dua mode dengan gaya sama, hanya warna berbeda: `.lan-light` (terang) & `.lan-dark` (gelap),
+ * dipilih lewat <LanThemeToggle> (composable useLanTheme, disimpan di cookie).
+ * Hanya warna/gaya: elemen halaman tidak diubah. Pada mode gelap, kelas warna terang bawaan
+ * (text-slate-*, bg-white, kotak info berwarna, dsb.) dipetakan ke versi gelap di dalam `.lan-dark`.
+ * Modal & toast tampil di luar area ini (portal) sehingga tetap terang.
+ * ===================================================================== */
+
+/* ---------- Token warna per mode ---------- */
+.lan-light {
+  --lan-base: #F4F7FF;
+  --lan-glow-1: rgba(79, 139, 255, .30);
+  --lan-glow-2: rgba(120, 160, 255, .22);
+  --lan-glow-gold: rgba(246, 195, 68, .20);
+  --lan-fade: linear-gradient(180deg, #FFFFFF 0%, #F4F7FF 60%, #EAF0FF 100%);
+  --lan-grid-line: rgba(30, 64, 175, .05);
+  --lan-text-strong: #0B1A3F;
+  --lan-text-soft: rgba(11, 26, 63, .68);
+  --lan-header-bg: rgba(255, 255, 255, .72);
+  --lan-line: rgba(15, 35, 90, .12);
+  --lan-title-from: #3B6FF0;
+  --lan-title-to: #1D3FAE;
+  --lan-card-from: rgba(255, 255, 255, .92);
+  --lan-card-mid: rgba(255, 255, 255, .72);
+  --lan-card-to: rgba(255, 255, 255, .62);
+  --lan-card-shadow: 0 18px 40px rgba(30, 64, 175, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
+  --lan-ghost-bg: rgba(255, 255, 255, .6);
+  --lan-ghost-bg-hover: rgba(255, 255, 255, .9);
+  --lan-ghost-ring: rgba(15, 35, 90, .18);
+  --lan-ghost-text: #0B1A3F;
+  color: var(--lan-text-strong);
+}
+
+.lan-dark {
+  --lan-base: #050B1F;
+  --lan-glow-1: rgba(46, 104, 255, .55);
+  --lan-glow-2: rgba(25, 70, 200, .32);
+  --lan-glow-gold: rgba(246, 195, 68, .16);
+  --lan-fade: linear-gradient(180deg, #071233 0%, #050B1F 60%, #040917 100%);
+  --lan-grid-line: rgba(255, 255, 255, .028);
+  --lan-text-strong: #FFFFFF;
+  --lan-text-soft: rgba(255, 255, 255, .72);
+  --lan-header-bg: rgba(5, 11, 31, .7);
+  --lan-line: rgba(255, 255, 255, .1);
+  --lan-title-from: #9DBBFF;
+  --lan-title-to: #4F8BFF;
+  --lan-card-from: rgba(255, 255, 255, .11);
+  --lan-card-mid: rgba(255, 255, 255, .04);
+  --lan-card-to: rgba(255, 255, 255, .025);
+  --lan-card-shadow: 0 18px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .18);
+  --lan-ghost-bg: rgba(255, 255, 255, .06);
+  --lan-ghost-bg-hover: rgba(255, 255, 255, .12);
+  --lan-ghost-ring: rgba(255, 255, 255, .25);
+  --lan-ghost-text: #FFFFFF;
+  color: var(--lan-text-strong);
+
+  /*
+   * Token Nuxt UI. Kelas mode ada di <html>, jadi nilai di sini juga dipakai modal, dropdown,
+   * dan toast (portal di luar layout) → latar navy SOLID. Di dalam area layout (.lan-glass)
+   * latar diganti kaca tembus pandang (lihat blok di bawah).
+   */
+  --ui-primary: #4F8BFF;
+  --ui-bg: #0C1838;
+  --ui-bg-muted: #101F45;
+  --ui-bg-elevated: #142553;
+  --ui-bg-accented: #1C2F63;
+  --ui-text: rgba(255, 255, 255, .86);
+  --ui-text-toned: rgba(255, 255, 255, .78);
+  --ui-text-muted: rgba(255, 255, 255, .64);
+  --ui-text-dimmed: rgba(255, 255, 255, .45);
+  --ui-text-highlighted: #fff;
+  --ui-border: rgba(255, 255, 255, .16);
+  --ui-border-muted: rgba(255, 255, 255, .1);
+  --ui-border-accented: rgba(255, 255, 255, .26);
+}
+
+/* Di dalam layout: kartu, input, dan tabel memakai kaca gelap tembus pandang. */
+.lan-dark .lan-glass {
+  --ui-bg: rgba(255, 255, 255, .06);
+  --ui-bg-muted: rgba(255, 255, 255, .08);
+  --ui-bg-elevated: rgba(255, 255, 255, .1);
+  --ui-bg-accented: rgba(255, 255, 255, .16);
+}
+
+/* ---------- Gaya bersama (kedua mode) ---------- */
+.lan-glass {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--lan-base);
+  background-image:
+    radial-gradient(620px 460px at 96% 0%, var(--lan-glow-1), transparent 70%),
+    radial-gradient(520px 420px at 0% 55%, var(--lan-glow-2), transparent 70%),
+    radial-gradient(520px 380px at 100% 100%, var(--lan-glow-gold), transparent 70%),
+    var(--lan-fade);
+  background-attachment: fixed;
+}
+
+.lan-grid {
+  background-image:
+    linear-gradient(var(--lan-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lan-grid-line) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.lan-header {
+  border-bottom: 1px solid var(--lan-line);
+  background-color: var(--lan-header-bg);
+}
+
+.lan-text-strong { color: var(--lan-text-strong); }
+.lan-text-soft { color: var(--lan-text-soft); }
+
+/* Teks gradasi biru (judul). */
+.lan-gradient-text,
+.lan-glass main h1.text-blue-500 {
+  background: linear-gradient(90deg, var(--lan-title-from), var(--lan-title-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Tombol utama: biru gradasi bercahaya. */
+.lan-glass .lan-btn-primary,
+.lan-glass main button.bg-primary,
+.lan-glass main a.bg-primary {
+  color: #fff;
+  background: linear-gradient(180deg, #5B93FF, #2E68FF);
+  box-shadow: 0 3px 10px rgba(46, 104, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+.lan-glass .lan-btn-primary:hover,
+.lan-glass main button.bg-primary:hover:not(:disabled),
+.lan-glass main a.bg-primary:hover {
+  background: linear-gradient(180deg, #6A9DFF, #3A72FF);
+  box-shadow: 0 4px 14px rgba(46, 104, 255, .38), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+
+.lan-glass .lan-btn-ghost {
+  color: var(--lan-ghost-text);
+  background: var(--lan-ghost-bg);
+  --tw-ring-color: var(--lan-ghost-ring);
+}
+
+.lan-glass .lan-btn-ghost:hover {
+  background: var(--lan-ghost-bg-hover);
+}
+
+/* Kartu kaca: kartu Nuxt UI & kartu berlatar putih. */
+.lan-glass main [data-slot="root"].rounded-lg.divide-y,
+.lan-glass main .bg-white\/90,
+.lan-glass main .bg-white\/95 {
+  background: linear-gradient(145deg, var(--lan-card-from) 0%, var(--lan-card-mid) 45%, var(--lan-card-to) 100%);
+  backdrop-filter: blur(6px);
+  border-radius: 20px;
+  --tw-shadow: var(--lan-card-shadow);
+}
+
+/* Pilihan mode terang/gelap (radio). */
+/* ---------- Tombol ganti mode (bulat → sempat menjadi switch → bulat) ---------- */
+.lan-theme-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px; /* ruang untuk bentuk switch agar elemen di sebelahnya tidak bergeser */
+  height: 34px;
+}
+
+.lan-theme-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--lan-line);
+  background: var(--lan-ghost-bg);
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+
+.lan-theme-btn:hover { background: var(--lan-ghost-bg-hover); }
+.lan-theme-btn:focus-visible { outline: 2px solid #4F8BFF; outline-offset: 2px; }
+
+/* Warna mode: terang = matahari oranye-kuning, gelap = bulan biru. */
+.lan-theme-btn {
+  --lan-sun: #FDB022;
+  --lan-sun-glow: rgba(253, 176, 34, .6);
+  --lan-moon: #4F8BFF;
+  --lan-moon-glow: rgba(79, 139, 255, .6);
+}
+
+.lan-theme-icon { position: relative; z-index: 1; transition: color .2s; }
+.lan-theme-icon.is-sun { color: var(--lan-sun); filter: drop-shadow(0 0 6px rgba(253, 176, 34, .55)); }
+.lan-theme-icon.is-moon { color: #3B5BDB; }
+.lan-dark .lan-theme-btn:hover .lan-theme-icon.is-sun { color: #FFC53D; }
+
+/* Warna kenop mengikuti mode: dari warna mode asal ke warna mode tujuan (gelap = biru, terang = oranye). */
+.lan-theme-btn.to-light { --lan-knob-from: var(--lan-moon); --lan-knob-from-glow: var(--lan-moon-glow); --lan-knob-to: var(--lan-sun); --lan-knob-to-glow: var(--lan-sun-glow); }
+.lan-theme-btn.to-dark { --lan-knob-from: var(--lan-sun); --lan-knob-from-glow: var(--lan-sun-glow); --lan-knob-to: var(--lan-moon); --lan-knob-to-glow: var(--lan-moon-glow); }
+
+.lan-theme-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lan-theme-btn.is-animating { animation: lan-theme-track var(--lan-theme-dur) cubic-bezier(.65, 0, .35, 1); }
+.lan-theme-btn.is-animating .lan-theme-icon { animation: lan-theme-icon var(--lan-theme-dur) ease-in-out; }
+.lan-theme-btn.is-animating .lan-theme-knob { animation: lan-theme-knob var(--lan-theme-dur) cubic-bezier(.65, 0, .35, 1); }
+
+/* Bulat → melebar jadi lintasan switch → kembali bulat. */
+@keyframes lan-theme-track {
+  0%, 100% { width: 34px; }
+  28%, 72% { width: 54px; background: rgba(79, 139, 255, .18); border-color: rgba(79, 139, 255, .45); }
+}
+
+/* Ikon mengecil & hilang, lalu muncul kembali (sudah berganti) sambil berputar sedikit. */
+@keyframes lan-theme-icon {
+  0% { opacity: 1; transform: scale(1) rotate(0); }
+  22% { opacity: 0; transform: scale(.4) rotate(-90deg); }
+  78% { opacity: 0; transform: scale(.4) rotate(90deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Kenop: muncul di satu sisi (warna mode asal), bergeser ke sisi lain (warna mode tujuan), lalu menyatu ke tengah. */
+@keyframes lan-theme-knob {
+  0% { opacity: 0; transform: translateX(0) scale(.4); background: var(--lan-knob-from); }
+  22% { opacity: 1; transform: translateX(calc(var(--lan-theme-dir) * -10px)) scale(1); background: var(--lan-knob-from); box-shadow: 0 0 10px var(--lan-knob-from-glow); }
+  36% { transform: translateX(calc(var(--lan-theme-dir) * -10px)) scale(1); }
+  44% { background: var(--lan-knob-from); box-shadow: 0 0 10px var(--lan-knob-from-glow); }
+  56% { background: var(--lan-knob-to); box-shadow: 0 0 10px var(--lan-knob-to-glow); }
+  64% { transform: translateX(calc(var(--lan-theme-dir) * 10px)) scale(1); background: var(--lan-knob-to); box-shadow: 0 0 10px var(--lan-knob-to-glow); }
+  78% { opacity: 1; transform: translateX(calc(var(--lan-theme-dir) * 10px)) scale(1); background: var(--lan-knob-to); }
+  100% { opacity: 0; transform: translateX(0) scale(.4); background: var(--lan-knob-to); }
+}
+
+/* ---------- Mode gelap: petakan kelas warna terang bawaan ---------- */
+/* Logo tetap di kotak putih; kotak putih lain menjadi kaca tipis. */
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .bg-white:not(:has(> img)) { background-color: rgba(255, 255, 255, .04); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) span.bg-white { background-color: #0c1838; } /* label di atas garis pemisah */
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .bg-slate-50 { background-color: rgba(255, 255, 255, .05); }
+.lan-dark .shadow-slate-200\/40,
+.lan-dark .shadow-blue-200\/60 { --tw-shadow-color: rgba(0, 0, 0, .35); }
+
+/* Teks & garis netral. */
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-slate-900 { color: #fff; }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-slate-700 { color: rgba(255, 255, 255, .8); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-slate-600,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-slate-500 { color: rgba(255, 255, 255, .66); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .border-slate-300 { border-color: rgba(255, 255, 255, .16); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .ring-slate-300 { --tw-ring-color: rgba(255, 255, 255, .5); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-primary { color: #8DB2FF; }
+
+/* Kotak info berwarna → tinta transparan + teks terang. */
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .bg-blue-50 { background-color: rgba(79, 139, 255, .12); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .bg-blue-100 { background-color: rgba(79, 139, 255, .18); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .border-blue-300 { border-color: rgba(127, 169, 255, .42); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .bg-amber-50 { background-color: rgba(246, 195, 68, .1); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .border-amber-300 { border-color: rgba(246, 195, 68, .42); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-amber-900,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-amber-800 { color: #FFE08A; }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .bg-emerald-50,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .bg-green-100 { background-color: rgba(52, 211, 153, .14); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .border-emerald-300,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .border-green-300 { border-color: rgba(110, 231, 183, .35); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-emerald-800,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-emerald-700,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-emerald-600,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-green-600 { color: #6EE7B7; }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .bg-red-50 { background-color: rgba(248, 113, 113, .12); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .border-red-300 { border-color: rgba(248, 113, 113, .42); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-red-800,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-red-600,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-red-500 { color: #FCA5A5; }
+
+/* UAlert/UBadge (app.config.ts mencampur warna dengan putih) → tinta transparan di latar gelap. */
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-primary)_10%,white"] { background-color: rgba(79, 139, 255, .12); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-success)_10%,white"] { background-color: rgba(52, 211, 153, .12); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-info)_10%,white"] { background-color: rgba(79, 139, 255, .12); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-warning)_10%,white"] { background-color: rgba(246, 195, 68, .1); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-error)_10%,white"] { background-color: rgba(248, 113, 113, .12); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-primary)_25%,white"],
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-info)_25%,white"] { --tw-ring-color: rgba(127, 169, 255, .42); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-success)_25%,white"] { --tw-ring-color: rgba(110, 231, 183, .35); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-warning)_25%,white"] { --tw-ring-color: rgba(246, 195, 68, .42); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-error)_25%,white"] { --tw-ring-color: rgba(248, 113, 113, .42); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-warning)_10%,white"] [data-slot="title"],
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-warning)_10%,white"] [data-slot="description"] { color: #FFE08A; }
+
+/* ---------- Panel dasbor (DashboardShell glass; sementara panel Super Admin) ---------- */
+/* Sidebar & header → kaca mengikuti mode. */
+.lan-dash > aside,
+.lan-dash header.bg-white\/90 {
+  background-color: var(--lan-header-bg);
+  border-color: var(--lan-line);
+  backdrop-filter: blur(20px);
+}
+
+.lan-dash > aside .border-slate-300,
+.lan-dash > aside .border-b,
+.lan-dash > aside .border-t { border-color: var(--lan-line); }
+
+/* Menu aktif: biru gradasi seperti tombol utama. */
+.lan-dash nav a.bg-blue-50 {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(180deg, #5B93FF, #2E68FF);
+  box-shadow: 0 3px 10px rgba(46, 104, 255, .25), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+/* Kartu putih solid di konten dasbor (mode terang) → kaca putih. */
+.lan-light.lan-dash main .rounded-xl.bg-white,
+.lan-light.lan-dash main .rounded-2xl.bg-white {
+  background: linear-gradient(145deg, var(--lan-card-from) 0%, var(--lan-card-mid) 45%, var(--lan-card-to) 100%);
+}
+
+/* Menu profil (popup di sidebar) tetap pekat di mode gelap. */
+.lan-dark aside div.absolute.bg-white { background-color: #0c1838; border-color: rgba(255, 255, 255, .16); }
+
+/* Pemetaan tambahan mode gelap (kelas yang banyak dipakai halaman dasbor). */
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-slate-800 { color: rgba(255, 255, 255, .88); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .text-slate-400 { color: rgba(255, 255, 255, .5); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.border-slate-200, .divide-slate-200 > *, .divide-slate-300 > *) { border-color: rgba(255, 255, 255, .1); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .border-slate-400 { border-color: rgba(255, 255, 255, .26); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.bg-slate-100, .bg-slate-200, .bg-gray-200, .bg-gray-300) { background-color: rgba(255, 255, 255, .1); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:bg-slate-50:hover,
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:bg-slate-100:hover { background-color: rgba(255, 255, 255, .08); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:text-slate-900:hover { color: #fff; }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:border-slate-300:hover { border-color: rgba(255, 255, 255, .22); }
+
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-indigo-600, .text-sky-600, .text-sky-700) { color: #8DB2FF; }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:text-blue-600:hover { color: #B5CDFF; }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.border-blue-100, .border-blue-200, .border-indigo-300, .border-sky-300) { border-color: rgba(127, 169, 255, .3); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.ring-blue-50, .ring-blue-200, .ring-blue-300) { --tw-ring-color: rgba(127, 169, 255, .4); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.bg-sky-50, .bg-indigo-50) { background-color: rgba(79, 139, 255, .12); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.hover\:bg-blue-50, .hover\:bg-sky-50):hover { background-color: rgba(79, 139, 255, .16); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.hover\:border-blue-200, .hover\:border-blue-300, .hover\:border-sky-300):hover { border-color: rgba(127, 169, 255, .5); }
+
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.text-amber-500, .text-amber-600, .text-amber-700) { color: #FCD34D; }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:bg-amber-50:hover { background-color: rgba(246, 195, 68, .14); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:border-amber-300:hover { border-color: rgba(246, 195, 68, .5); }
+
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .ring-emerald-200 { --tw-ring-color: rgba(110, 231, 183, .35); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:bg-emerald-50:hover { background-color: rgba(52, 211, 153, .16); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.hover\:border-emerald-300, .hover\:border-emerald-400):hover { border-color: rgba(110, 231, 183, .5); }
+
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.bg-rose-50) { background-color: rgba(251, 113, 133, .12); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.border-rose-300) { border-color: rgba(251, 113, 133, .42); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-red-700) { color: #FDA4AF; }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .ring-red-200 { --tw-ring-color: rgba(248, 113, 113, .4); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.hover\:bg-red-50, .hover\:bg-rose-50):hover { background-color: rgba(248, 113, 113, .14); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.hover\:border-red-300, .hover\:border-rose-300):hover { border-color: rgba(248, 113, 113, .5); }
+
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .bg-violet-50 { background-color: rgba(167, 139, 250, .14); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .border-violet-300 { border-color: rgba(196, 181, 253, .4); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) :is(.text-violet-600, .text-violet-700) { color: #C4B5FD; }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:bg-violet-50:hover { background-color: rgba(167, 139, 250, .18); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:border-violet-300:hover { border-color: rgba(196, 181, 253, .55); }
+
+/* Badge/alert lain dari app.config.ts (secondary, outline 50%, netral). */
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-secondary)_10%,white"] { background-color: rgba(167, 139, 250, .14); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-secondary)_25%,white"],
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-secondary)_50%,white"] { --tw-ring-color: rgba(196, 181, 253, .45); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-primary)_50%,white"],
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-info)_50%,white"] { --tw-ring-color: rgba(127, 169, 255, .55); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-success)_50%,white"] { --tw-ring-color: rgba(110, 231, 183, .5); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-warning)_50%,white"] { --tw-ring-color: rgba(246, 195, 68, .55); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-error)_50%,white"] { --tw-ring-color: rgba(248, 113, 113, .55); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) [class*="--ui-bg-elevated)_50%,white"] { background-color: rgba(255, 255, 255, .06); }
+
+/* ---------- Modal, slideover, dropdown, toast (portal) ---------- */
+/* Panel modal: sudut & bayangan seperti kartu kaca; mode gelap memakai gradasi navy solid. */
+.lan-light [role="dialog"][data-slot="content"].rounded-lg,
+.lan-dark [role="dialog"][data-slot="content"].rounded-lg { border-radius: 20px; }
+
+.lan-light [role="dialog"][data-slot="content"] { box-shadow: 0 24px 60px rgba(30, 64, 175, .18); }
+
+.lan-dark [role="dialog"][data-slot="content"] {
+  background: linear-gradient(145deg, #13244F 0%, #0C1838 55%, #0A1430 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .12);
+  --tw-ring-color: rgba(255, 255, 255, .14);
+}
+
+/* Latar di balik modal: navy gelap tembus pandang. */
+.lan-dark [data-slot="overlay"] { background-color: rgba(3, 8, 24, .72); }
+
+/* Tombol utama di modal ikut gaya biru bercahaya (diperkecil). */
+:is(.lan-light, .lan-dark) [role="dialog"] button.bg-primary { box-shadow: 0 3px 10px rgba(46, 104, 255, .28); }
+
+/* Pemetaan tambahan mode gelap (kelas yang dipakai halaman role lain). */
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .border-gray-300 { border-color: rgba(255, 255, 255, .16); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .hover\:bg-blue-200:hover { background-color: rgba(79, 139, 255, .26); }
+.lan-dark :is(main, aside, header, [role="dialog"], [data-reka-popper-content-wrapper], [data-slot="viewport"]) .focus\:ring-blue-100:focus { --tw-ring-color: rgba(79, 139, 255, .35); }
+
+/* Kontrol bawaan browser (pemilih tanggal, scrollbar) ikut gelap. */
+.lan-dark { color-scheme: dark; }
+
+/* Komponen dengan warna di <style scoped> → versi gelap. */
+.lan-dark main .legal-content h2 { color: #fff; }
+.lan-dark main .legal-content a { color: #8DB2FF; }
+.lan-dark main .verification-notice { border-color: rgba(127, 169, 255, .42); background: rgba(79, 139, 255, .12); }
+.lan-dark main .verification-notice-text { color: #8DB2FF; }
+.lan-dark main input[type="datetime-local"]::-webkit-calendar-picker-indicator { background-color: rgba(79, 139, 255, .18); border-color: rgba(127, 169, 255, .42); }
+.lan-dark main .cms-validation-error { color: #FCA5A5 !important; }
+
+/* ---------- Scrollbar kustom (semua area gulir, termasuk sidebar & modal) ---------- */
+/* Tipis, tanpa tombol panah, pegangan bulat semi-transparan mengikuti warna mode. */
+.lan-light { --lan-scroll-thumb: rgba(30, 64, 175, .22); --lan-scroll-thumb-hover: rgba(30, 64, 175, .42); }
+.lan-dark { --lan-scroll-thumb: rgba(141, 178, 255, .22); --lan-scroll-thumb-hover: rgba(141, 178, 255, .45); }
+
+/* Chrome, Edge, Safari. */
+:is(.lan-light, .lan-dark) ::-webkit-scrollbar,
+:is(.lan-light, .lan-dark)::-webkit-scrollbar { width: 10px; height: 10px; }
+
+:is(.lan-light, .lan-dark) ::-webkit-scrollbar-track,
+:is(.lan-light, .lan-dark)::-webkit-scrollbar-track,
+:is(.lan-light, .lan-dark) ::-webkit-scrollbar-corner { background: transparent; }
+
+:is(.lan-light, .lan-dark) ::-webkit-scrollbar-button,
+:is(.lan-light, .lan-dark)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+:is(.lan-light, .lan-dark) ::-webkit-scrollbar-thumb,
+:is(.lan-light, .lan-dark)::-webkit-scrollbar-thumb {
+  background-color: var(--lan-scroll-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent; /* jarak tepi → pegangan tampak ramping */
+  border-radius: 999px;
+}
+
+:is(.lan-light, .lan-dark) ::-webkit-scrollbar-thumb:hover,
+:is(.lan-light, .lan-dark)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--lan-scroll-thumb-hover);
+  border-width: 2px;
+}
+
+/* Firefox (tidak mendukung ::-webkit-scrollbar). */
+@supports not selector(::-webkit-scrollbar) {
+  :is(.lan-light, .lan-dark), :is(.lan-light, .lan-dark) * { scrollbar-width: thin; scrollbar-color: var(--lan-scroll-thumb) transparent; }
+}

@@ -3,10 +3,31 @@
  * Footer aplikasi.
  * - `full`    : halaman publik (landing, login, pendaftaran, aktivasi akun) — satu pita horizontal.
  * - `compact` : kartu di bawah konten dashboard dengan tombol "Butuh Bantuan?" (modal email/WhatsApp).
+ * - `dark`    : warna gelap untuk varian `full` di beranda bergaya "LAN Glass" (isi tetap sama).
  */
-withDefaults(defineProps<{ variant?: 'full' | 'compact' }>(), {
+const props = withDefaults(defineProps<{ variant?: 'full' | 'compact', dark?: boolean }>(), {
   variant: 'full',
+  dark: false,
 })
+
+/** Kelas warna varian `full` (terang/gelap). */
+const tone = computed(() => props.dark
+  ? {
+      footer: 'border-white/10 bg-[#040917]/60 backdrop-blur-xl',
+      logo: 'bg-white ring-white/60',
+      title: 'text-white',
+      text: 'text-white/60',
+      link: 'hover:text-white',
+      icon: 'text-[#8DB2FF]',
+    }
+  : {
+      footer: 'border-slate-300 bg-white shadow-[0_-1px_3px_rgb(15_23_42/0.04)]',
+      logo: 'bg-white ring-slate-300',
+      title: 'text-slate-900',
+      text: 'text-slate-600',
+      link: 'hover:text-blue-600',
+      icon: 'text-blue-500',
+    })
 
 const year = new Date().getFullYear()
 
@@ -99,37 +120,37 @@ const helpOptions = [
   </footer>
 
   <!-- Footer publik: satu pita horizontal -->
-  <footer v-else class="w-full border-t border-slate-300 bg-white shadow-[0_-1px_3px_rgb(15_23_42/0.04)]">
+  <footer v-else class="relative w-full border-t" :class="tone.footer">
     <div class="mx-auto flex w-full max-w-7xl flex-col gap-4 px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
       <div class="flex items-center gap-3">
-        <div class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-slate-300">
+        <div class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1" :class="tone.logo">
           <img src="/logo-lan.png" alt="Logo LAN" class="size-full scale-150 object-contain">
         </div>
         <div class="leading-tight">
-          <p class="text-sm font-semibold text-slate-900">{{ contact.unit }}</p>
-          <p class="text-xs text-slate-600">
+          <p class="text-sm font-semibold" :class="tone.title">{{ contact.unit }}</p>
+          <p class="text-xs" :class="tone.text">
             © {{ year }} {{ contact.institution }}
             <!-- Tautan wajib untuk Branding Google OAuth (beranda harus menautkan kebijakan privasi). -->
-            · <NuxtLink to="/kebijakan-privasi" class="hover:text-blue-600 hover:underline">Kebijakan Privasi</NuxtLink>
-            · <NuxtLink to="/syarat-ketentuan" class="hover:text-blue-600 hover:underline">Syarat &amp; Ketentuan</NuxtLink>
+            · <NuxtLink to="/kebijakan-privasi" class="hover:underline" :class="tone.link">Kebijakan Privasi</NuxtLink>
+            · <NuxtLink to="/syarat-ketentuan" class="hover:underline" :class="tone.link">Syarat &amp; Ketentuan</NuxtLink>
           </p>
         </div>
       </div>
 
-      <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600">
+      <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm" :class="tone.text">
         <li class="flex items-center gap-2">
-          <UIcon name="i-lucide-map-pin" class="size-4 shrink-0 text-blue-500" />
+          <UIcon name="i-lucide-map-pin" class="size-4 shrink-0" :class="tone.icon" />
           {{ contact.address }}
         </li>
         <li>
-          <a :href="`mailto:${contact.email}`" class="flex items-center gap-2 transition hover:text-blue-600">
-            <UIcon name="i-lucide-mail" class="size-4 shrink-0 text-blue-500" />
+          <a :href="`mailto:${contact.email}`" class="flex items-center gap-2 transition" :class="tone.link">
+            <UIcon name="i-lucide-mail" class="size-4 shrink-0" :class="tone.icon" />
             {{ contact.email }}
           </a>
         </li>
         <li>
-          <a :href="contact.whatsappUrl" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 transition hover:text-blue-600">
-            <UIcon name="i-lucide-message-circle" class="size-4 shrink-0 text-blue-500" />
+          <a :href="contact.whatsappUrl" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 transition" :class="tone.link">
+            <UIcon name="i-lucide-message-circle" class="size-4 shrink-0" :class="tone.icon" />
             {{ contact.whatsappLabel }}
           </a>
         </li>

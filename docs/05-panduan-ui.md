@@ -13,13 +13,37 @@ Super Admin, Verifikator, dan Peserta yang sudah berjalan.
   `UTextarea`, `UAvatar`, `UIcon`, `toast`). Jangan membuat tombol/kartu dari nol.
 - Hanya **Tailwind utility class**; tidak menulis CSS kustom kecuali terpaksa.
 
+## Tema LAN Glass (mode terang & gelap)
+
+Seluruh halaman memakai gaya **LAN Glass** (K-33): latar biru dengan pendaran biru/emas dan grid tipis,
+kartu kaca, judul halaman bergradasi biru, dan tombol utama biru bergradasi dengan cahaya tipis.
+Ada dua mode dengan gaya yang sama, hanya warna yang berbeda: **gelap** (default) dan **terang**.
+
+- Pilihan mode: `<LanThemeToggle>` (tombol bulat beranimasi: matahari saat gelap, bulan saat terang) di kanan atas header semua layout; disimpan di cookie
+  `cmsp-theme` lewat `useLanTheme()`. `app.vue` memasang `lan-light`/`lan-dark` di `<html>`, jadi modal,
+  dropdown, dan toast (portal) ikut bertema.
+- Latar, sidebar, header, dan kartu (`UCard`, kartu `bg-white/90`) sudah diatur oleh layout dan `main.css`;
+  **halaman cukup memakai kelas Tailwind biasa** sesuai tabel di bawah.
+- Mode gelap memetakan kelas warna terang yang umum (`text-slate-*`, `bg-white`, `bg-slate-50`,
+  `bg/border/text-{blue,amber,emerald,red,rose,violet,sky}-*`, badge/alert `app.config.ts`) ke versi gelap
+  di `main.css`. Karena itu:
+  - **Jangan memakai warna inline** (`:style="{ backgroundColor: '#...' }"`) atau warna hex di `<style scoped>`;
+    pakai kelas Tailwind agar ikut mode gelap.
+  - Bila memakai kelas warna baru yang belum dipetakan (cek di `main.css`), tambahkan pemetaannya di bagian
+    "Mode gelap" `main.css`.
+- Scrollbar seluruh area gulir (halaman, sidebar, modal) memakai gaya kustom tipis tanpa tombol panah,
+  warnanya mengikuti mode (`main.css` bagian "Scrollbar kustom"). Jangan menimpa dengan `scrollbar-color`/`scrollbar-width`
+  per elemen: di Chrome/Edge itu membatalkan gaya kustom.
+- Kelas khusus: `lan-text-strong`/`lan-text-soft` (teks di header publik), `lan-gradient-text` (teks gradasi),
+  `lan-btn-primary`/`lan-btn-ghost` (tombol header publik).
+
 ## Warna
 
 Tema di `app/app.config.ts`: `primary = blue`, `neutral = slate`.
 
 | Kegunaan | Class |
 | --- | --- |
-| Latar halaman dashboard | `bg-gradient-to-br from-blue-50 via-white to-indigo-50` (sudah di layout) |
+| Latar halaman dashboard | Tema LAN Glass (sudah di layout) |
 | Aksen / eyebrow / ikon utama | `text-primary`, latar ikon `bg-blue-50` |
 | Judul halaman (h1) — tingkat 1 | `text-blue-500` |
 | Judul section/kartu (h2/h3) — tingkat 2 | `text-slate-900` |
